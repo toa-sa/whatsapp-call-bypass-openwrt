@@ -130,6 +130,12 @@ Then make a voice/video call from a phone connected to the router.
 - **ByeDPI has a connection leak.** In the original run the number of `CLOSE_WAIT` sockets grew until `ciadpi` hit its connection cap and started rejecting SOCKS requests (`socks5: request rejected, code=1`). That is why the watchdog exists: at 2048 open descriptors (or on any growth of rejections) it restarts `ciadpi` via procd.
 - **Not a privacy tool.** It does not change your IP and does not add encryption — WhatsApp's own end-to-end encryption is untouched; the desync only alters the shape/order of the first packets.
 
+## Security notes
+
+- `ciadpi` binds **127.0.0.1:1080 only** (`--ip 127.0.0.1`) and runs as `nobody` — no LAN device can reach the SOCKS port, and the process has no root privileges.
+- A firewall rule drops `lan → 1080` as a second layer.
+- Nothing else listens: the only network service this setup adds is that local SOCKS port.
+
 ## Uninstall
 
 ```sh

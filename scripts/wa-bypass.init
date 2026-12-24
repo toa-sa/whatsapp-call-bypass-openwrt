@@ -6,8 +6,10 @@ USE_PROCD=1
 
 start_service() {
 	procd_open_instance ciadpi
-	procd_set_param command /usr/bin/ciadpi --split 1 --disorder 3+s --auto=torst --tlsrec 1+s --udp-fake 3 --debug 1 --max-conn 8192 --port 1080
+	procd_set_param command /usr/bin/ciadpi --split 1 --disorder 3+s --auto=torst --tlsrec 1+s --udp-fake 3 --debug 1 --max-conn 8192 --ip 127.0.0.1 --port 1080
 	procd_set_param limits nofile="32768 32768"
+	procd_set_param user nobody
+	procd_set_param group nogroup
 	procd_set_param respawn 3600 5 5
 	procd_close_instance
 

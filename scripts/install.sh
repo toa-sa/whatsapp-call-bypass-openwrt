@@ -67,6 +67,18 @@ uci add_list "firewall.@zone[$LANZONE].device=wa-tun"
 uci commit firewall
 /etc/init.d/firewall reload >/dev/null 2>&1 || true
 
+# 6b) block 1080 from the LAN as belt-and-braces (ciadpi is on loopback anyway)
+if ! uci show firewall 2>/dev/null | grep -q 'ciadpi-1080-drop'; then
+	uci add firewall rule >/dev/null
+	uci set firewall.@rule[-1].name='ciadpi-1080-drop'
+	uci set firewall.@rule[-1].src='lan'
+	uci set firewall.@rule[-1].proto='tcp udp'
+	uci set firewall.@rule[-1].dest_port='1080'
+	uci set firewall.@rule[-1].target='DROP'
+	uci commit firewall
+	/etc/init.d/firewall reload >/dev/null 2>&1 || true
+fi
+
 # 7) conntrack headroom
 if [ -d /etc/sysctl.d ]; then
 	cp "$SRC/scripts/sysctl-99-wa-bypass.conf" /etc/sysctl.d/99-wa-bypass.conf

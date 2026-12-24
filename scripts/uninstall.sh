@@ -29,6 +29,13 @@ if [ -n "$LANZONE" ]; then
 	/etc/init.d/firewall reload >/dev/null 2>&1 || true
 fi
 
+IDX=$(uci show firewall 2>/dev/null | sed -n "s/^firewall\.@rule\[\([0-9]*\)\]\.name='ciadpi-1080-drop'\$/\1/p" | head -n 1)
+if [ -n "$IDX" ]; then
+	uci -q delete firewall.@rule[$IDX] 2>/dev/null || true
+	uci commit firewall
+	/etc/init.d/firewall reload >/dev/null 2>&1 || true
+fi
+
 rm -f /etc/sysctl.d/99-wa-bypass.conf 2>/dev/null || true
 
 echo "Bypass removed. Left untouched: /etc/sing-box/config.json, /etc/sing-box/config.json.bak, /root/backup/*"

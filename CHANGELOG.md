@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.1 — 2026-12-25
+
+- Harden the service: `ciadpi` now binds `127.0.0.1:1080` only (`--ip 127.0.0.1`) and runs as `nobody`.
+- Add a firewall rule dropping LAN traffic to port 1080.
+
 ## v1.0.0 — 2026-12-24
 
 Initial release.
