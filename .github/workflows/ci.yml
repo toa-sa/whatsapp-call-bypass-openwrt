@@ -29,6 +29,6 @@ jobs:
 
       - name: No secrets
         run: |
-          if grep -rnE 'tailscale|wg-private|BEGIN (RSA|OPENSSH) PRIVATE KEY' --exclude-dir=.git . ; then
+          if grep -rnE 'tailscale|wg-private|BEGIN (RSA|OPENSSH) PRIVATE KEY' --exclude-dir=.git --exclude-dir=.github . ; then
             echo "unexpected secret-like content"; exit 1
           fi
