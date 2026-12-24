@@ -1,0 +1,34 @@
+name: ci
+
+on: [push, pull_request]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax
+        run: for f in scripts/*.sh scripts/wa-bypass.init; do sh -n "$f"; done
+
+      - name: Config sanity
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          cfg = json.load(open("config/sing-box.json"))
+          rule = cfg["route"]["rules"][0]
+          cidrs = rule["ip_cidr"]
+          assert len(cidrs) == 25, len(cidrs)
+          assert len({c for c in cidrs if ":" not in c}) == 23
+          assert len({c for c in cidrs if ":" in c}) == 2
+          src = open("scripts/wa-bypass-run.sh").read()
+          in_script = set(re.findall(r"\d+\.\d+\.\d+\.\d+/\d+", src)) | set(re.findall(r"[0-9a-f]+:[0-9a-f:]+/48|2a03:2880::/32", src))
+          assert in_script == set(cidrs), (in_script ^ set(cidrs))
+          print("cidr lists in sync:", len(cidrs))
+          PY
+
+      - name: No secrets
+        run: |
+          if grep -rnE 'tailscale|wg-private|BEGIN (RSA|OPENSSH) PRIVATE KEY' --exclude-dir=.git . ; then
+            echo "unexpected secret-like content"; exit 1
+          fi
