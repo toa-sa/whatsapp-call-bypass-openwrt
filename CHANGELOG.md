@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.2 — 2026-12-25
+
+- Watchdog: raise the restart threshold to 8192 fds and postpone a restart during an active call (STUN flows present) up to a hard limit of 12288.
+
 ## v1.0.1 — 2026-12-25
 
 - Harden the service: `ciadpi` now binds `127.0.0.1:1080` only (`--ip 127.0.0.1`) and runs as `nobody`.

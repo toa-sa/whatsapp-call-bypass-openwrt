@@ -92,7 +92,7 @@ More detail — packet walk, component breakdown, design decisions: [docs/archit
 
 - `--udp-fake 3` is what gets the **call audio** through — voice runs over UDP.
 - Routing is **by destination IP, not by port**; every port to a Meta address takes the same path.
-- `--max-conn 8192` with `nofile=32768` gives 16× the default headroom; the watchdog fires at 2048 open descriptors.
+- `--max-conn 8192` with `nofile=32768` gives 16× the default headroom; the watchdog fires at 8192 open descriptors (and postpones the restart while a call is active — STUN flows present — unless it reaches a hard limit of 12288).
 
 ## Verify
 

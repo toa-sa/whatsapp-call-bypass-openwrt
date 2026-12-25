@@ -85,7 +85,7 @@ ERROR [...] inbound/tun[tun-in]: socks5: request rejected, code=1
 1. `--max-conn 8192` و`nofile="32768 32768"` (16 ضعف السقف القديم).
 2. **الحارس** (`/root/wa-watchdog.sh`، كل دقيقة):
    - يقرأ `ls /proc/<pid ciadpi>/fd | wc -l`
-   - إذا كان `>= 2048`، أو زاد عدد `request rejected` في سجل النواة بمقدار 5، ينفّذ `kill <pid>` — وprocd يعيد تشغيل `ciadpi` في ثوانٍ
+   - إذا كان `>= 8192`، أو زاد عدد `request rejected` في سجل النواة بمقدار 5، ينفّذ `kill <pid>` (وتُؤجَّل الإعادة أثناء مكالمة جارية — وجود جلسات STUN — إلا إذا وصل المقابض 12288) — وprocd يعيد تشغيل `ciadpi` في ثوانٍ
    - تبريد 180 ثانية يمنع تكرار إعادة التشغيل
    - السجل: `/tmp/wa-watchdog.log`
 3. إعادة يومية 04:00 (تقتل `ciadpi` مرة) كشبكة أمان.

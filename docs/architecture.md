@@ -85,7 +85,7 @@ Mitigation, in three layers:
 1. `--max-conn 8192` and `nofile="32768 32768"` (16× the old ceiling).
 2. **Watchdog** (`/root/wa-watchdog.sh`, every minute):
    - reads `ls /proc/<pid ciadpi>/fd | wc -l`
-   - if it is `>= 2048`, or the kernel log count of `request rejected` grew by 5, it runs `kill <pid>` — procd respawns `ciadpi` in a few seconds
+   - if it is `>= 8192`, or the kernel log count of `request rejected` grew by 5, it runs `kill <pid>` (the restart is postponed while STUN flows indicate an active call, unless fds reach 12288) — procd respawns `ciadpi` in a few seconds
    - a 180-second cooldown prevents restart loops
    - log: `/tmp/wa-watchdog.log`
 3. Daily reset at 04:00 (kills `ciadpi` once) as a safety net.
